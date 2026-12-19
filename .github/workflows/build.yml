@@ -77,12 +77,17 @@ jobs:
           WORK="$RUNNER_TEMP/tc"; mkdir -p "$WORK"; cd "$WORK"
           BASE="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86"
           NAME=""; REFHIT=""
-          for REF in main android17-release android-latest-release android16-release android15-release; do
+          for REF in android17-release android18-release android-mainline main android-latest-release android16-release android15-release; do
             js=$(curl -fsSL --max-time 60 "$BASE/+/refs/heads/$REF?format=JSON" 2>/dev/null | tail -c +5 || true)
             echo "== ref $REF: ${#js} bytes"
-            cand=$(printf '%s' "$js" | grep -oE '"clang-r5849[0-9a-z]*"' | tr -d '"' | sort -u | head -3 || true)
+            cand=$(printf '%s' "$js" | grep -oE '"clang-r5849[0-9a-z]*"' | tr -d '"' | sort -u || true)
             echo "   候选: ${cand:-无}"
-            if [ -n "$cand" ]; then NAME=$(printf '%s' "$cand" | head -1); REFHIT=$REF; break; fi
+            if [ -z "$cand" ]; then continue; fi
+            # 官方包用的是 r584948c（clang 22.0.1）；有就用它，没有再退 r584948（22.0.0）
+            pick=$(printf '%s' "$cand" | grep -x 'clang-r584948c' || printf '%s' "$cand" | head -1)
+            NAME=$pick; REFHIT=$REF
+            echo "   选中: $NAME @ $REF"
+            case "$NAME" in clang-r584948c) break;; esac
           done
           if [ -z "$NAME" ]; then
             for n in clang-r584948c clang-r584948; do
@@ -210,5 +215,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: venus-ak3
-          path: venus-ak3-*.zip
+          path: src/venus-ak3-*.zip
           if-no-files-found: error

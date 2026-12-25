@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - patches-btf
   workflow_dispatch:
 
 permissions:
@@ -38,8 +39,8 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          SRC_SHA=dd9920fa73
-          URL="https://codeload.github.com/skxxk/android_kernel_xiaomi_sm8350_venus/tar.gz/refs/heads/ak3-actions"
+          SRC_SHA=26c6274524
+          URL="https://codeload.github.com/skxxk/android_kernel_xiaomi_sm8350_venus/tar.gz/refs/heads/ak3-patches-btf"
           for i in 1 2 3; do
             echo "尝试 $i: $URL"
             if curl -fL --retry 2 --max-time 1200 -o src.tgz "$URL" && tar -tzf src.tgz >/dev/null 2>&1; then break; fi
